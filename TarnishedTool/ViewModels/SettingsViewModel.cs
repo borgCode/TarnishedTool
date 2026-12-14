@@ -505,6 +505,22 @@ public class SettingsViewModel : BaseViewModel
         }
     }
 
+    private bool _isBlockSaveWritesEnabled;
+
+    public bool IsBlockSaveWritesEnabled
+    {
+        get => _isBlockSaveWritesEnabled;
+        set
+        {
+            if (!SetProperty(ref _isBlockSaveWritesEnabled, value)) return;
+            {
+                SettingsManager.Default.BlockSaveWrites = value;
+                SettingsManager.Default.Save();
+                _settingsService.ToggleBlockSaveWrites(_isBlockSaveWritesEnabled);
+            }
+        }
+    }
+
     #endregion
 
     #region Public Methods
@@ -586,6 +602,8 @@ public class SettingsViewModel : BaseViewModel
         OnPropertyChanged(nameof(IsNoMenuDelayEnabled));
         _isNoQuitMessageEnabled = SettingsManager.Default.NoQuitMessage;
         OnPropertyChanged(nameof(IsNoQuitMessageEnabled));
+        _isBlockSaveWritesEnabled = SettingsManager.Default.BlockSaveWrites;
+        OnPropertyChanged(nameof(IsBlockSaveWritesEnabled));
         _isMuteMusicEnabled = SettingsManager.Default.MuteMusic;
         OnPropertyChanged(nameof(IsMuteMusicEnabled));
 
@@ -615,6 +633,7 @@ public class SettingsViewModel : BaseViewModel
     {
         if (IsNoLogoEnabled) _settingsService.ToggleNoLogo(true);
         if (IsNoQuitMessageEnabled) _settingsService.ToggleQuitMessage(true);
+        if (IsBlockSaveWritesEnabled) _settingsService.ToggleBlockSaveWrites(true);
     }
 
     private void OnNewGameStart()
