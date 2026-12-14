@@ -49,5 +49,6 @@ public enum AsmScript
     ActionRequestIntercept,
     DamageMultiplier,
     SpeedBuff,
-    AiRequestAttackCooldown
+    AiRequestAttackCooldown,
+    SaveGuardCreateFileW
 }

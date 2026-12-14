@@ -144718,4 +144718,42 @@ c3                               ret</value>
 78905
 78906</value>
     </data>
+    <data name="SaveGuardCreateFileW" xml:space="preserve">
+    <value>83 3d 01 fd ff ff 00    cmp    DWORD PTR [rip-0x2ff],0x0
+74 7b                   je     pass
+48 85 c9                test   rcx,rcx
+74 76                   je     pass
+f7 c2 06 00 00 50       test   edx,0x50000006
+75 0e                   jne    path
+8b 44 24 28             mov    eax,DWORD PTR [rsp+0x28]
+83 f8 02                cmp    eax,0x2
+74 05                   je     path
+83 f8 05                cmp    eax,0x5
+75 60                   jne    pass
+48 89 c8                mov    rax,rcx
+66 83 38 00             cmp    WORD PTR [rax],0x0
+74 06                   je     end
+48 83 c0 02             add    rax,0x2
+eb f4                   jmp    scan
+4c 8d 51 08             lea    r10,[rcx+0x8]
+4c 39 d0                cmp    rax,r10
+72 48                   jb     pass
+66 83 78 f8 2e          cmp    WORD PTR [rax-0x8],0x2e
+75 41                   jne    pass
+44 0f b7 50 fa          movzx  r10d,WORD PTR [rax-0x6]
+41 83 ca 20             or     r10d,0x20
+41 83 fa 73             cmp    r10d,0x73
+75 32                   jne    pass
+44 0f b7 50 fc          movzx  r10d,WORD PTR [rax-0x4]
+41 83 ca 20             or     r10d,0x20
+41 83 fa 6c             cmp    r10d,0x6c
+75 23                   jne    pass
+66 83 78 fe 32          cmp    WORD PTR [rax-0x2],0x32
+75 1c                   jne    pass
+48 8d 0d b1 fc ff ff    lea    rcx,[rip-0x34f]
+41 b8 07 00 00 00       mov    r8d,0x7
+c7 44 24 28 04 00 00 00 mov    DWORD PTR [rsp+0x28],0x4
+f0 ff 05 88 fc ff ff    lock inc DWORD PTR [rip-0x378]
+ff 25 86 fc ff ff       jmp    QWORD PTR [rip-0x37a]</value>
+    </data>
 </root>

@@ -132,6 +132,16 @@ namespace TarnishedTool.Services
             Kernel32.WriteProcessMemory(ProcessHandle, addr, val, val.Length, 0);
         }
 
+        public bool WriteBytesUnprotected(nint addr, byte[] val)
+        {
+            const uint pageReadWrite = 0x04;
+            if (!Kernel32.VirtualProtectEx(ProcessHandle, addr, (UIntPtr)val.Length, pageReadWrite, out uint oldProtect))
+                return false;
+            bool ok = Kernel32.WriteProcessMemory(ProcessHandle, addr, val, val.Length, 0);
+            Kernel32.VirtualProtectEx(ProcessHandle, addr, (UIntPtr)val.Length, oldProtect, out _);
+            return ok;
+        }
+
         public void SetBitValue(nint addr, int flagMask, bool setValue)
         {
             byte currentByte = Read<byte>(addr);

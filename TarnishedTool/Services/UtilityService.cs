@@ -12,7 +12,11 @@ namespace TarnishedTool.Services
         : IUtilityService
     {
         public const float DefaultNoClipSpeedScale = 0.2f;
-        
+
+        private readonly SaveGuard _saveGuard = new(memoryService);
+
+        public bool ToggleBlockSaveOverwrite(bool isEnabled) => _saveGuard.Toggle(isEnabled);
+
         public void Quitout() =>
         memoryService.Write(memoryService.Read<nint>(GameMan.Base) + GameMan.ShouldQuitout, (byte)1);
 

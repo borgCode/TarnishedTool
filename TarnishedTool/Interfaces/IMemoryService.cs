@@ -23,6 +23,7 @@ public interface IMemoryService
     void Write(nint addr, bool value);
     void WriteString(nint addr, string value, int maxLength = 32);
     void WriteBytes(nint addr, byte[] val);
+    bool WriteBytesUnprotected(nint addr, byte[] val);
 
     void SetBitValue(nint addr, int flagMask, bool setValue);
     bool IsBitSet(nint addr, int flagMask);

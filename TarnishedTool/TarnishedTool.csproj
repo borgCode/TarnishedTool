@@ -578,6 +578,7 @@
         <Compile Include="Memory\AobScanner.cs" />
         <Compile Include="Memory\CodeCaveOffsets.cs" />
         <Compile Include="Memory\HookManager.cs" />
+        <Compile Include="Memory\SaveGuard.cs" />
         <Compile Include="Memory\Kernel32.cs" />
         <Compile Include="Memory\Offsets.cs" />
         <Compile Include="Memory\Pattern.cs" />

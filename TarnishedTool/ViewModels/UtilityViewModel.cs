@@ -642,6 +642,20 @@ namespace TarnishedTool.ViewModels
             }
         }
 
+        private bool _isBlockSaveOverwriteEnabled;
+
+        public bool IsBlockSaveOverwriteEnabled
+        {
+            get => _isBlockSaveOverwriteEnabled;
+            set
+            {
+                if (!SetProperty(ref _isBlockSaveOverwriteEnabled, value)) return;
+                SettingsManager.Default.BlockSaveOverwrite = _isBlockSaveOverwriteEnabled;
+                SettingsManager.Default.Save();
+                if (IsGameAttached) _utilityService.ToggleBlockSaveOverwrite(_isBlockSaveOverwriteEnabled);
+            }
+        }
+
         private bool _isUpgradingFlask;
 
         public bool IsUpgradingFlask
@@ -833,11 +847,14 @@ namespace TarnishedTool.ViewModels
         private void OnAppStart()
         {
             IsNoClipKeyboardDisableEnabled = SettingsManager.Default.IsNoClipKeyboardDisabled;
+            _isBlockSaveOverwriteEnabled = SettingsManager.Default.BlockSaveOverwrite;
+            OnPropertyChanged(nameof(IsBlockSaveOverwriteEnabled));
         }
 
         private void OnGameAttached()
         {
             IsGameAttached = true;
+            if (IsBlockSaveOverwriteEnabled) _utilityService.ToggleBlockSaveOverwrite(true);
             GameSpeed = _utilityService.GetSpeed();
             Fps = _utilityService.GetFps();
         }

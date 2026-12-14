@@ -6,6 +6,7 @@ public interface IUtilityService
 {
     void Quitout();
     void ForceSave();
+    bool ToggleBlockSaveOverwrite(bool isEnabled);
     void TriggerNewNgCycle();
     void ToggleCombatMap(bool isEnabled);
     void ToggleDungeonWarp(bool isEnabled);

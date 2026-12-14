@@ -1600,6 +1600,15 @@ namespace TarnishedTool.Properties {
                 return ResourceManager.GetString("NoAcquiredMapPopup", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   CreateFileW import hook that redirects write-opens of *.sl2 saves to a throwaway sink file.
+        /// </summary>
+        internal static string SaveGuardCreateFileW {
+            get {
+                return ResourceManager.GetString("SaveGuardCreateFileW", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to 50                      push   rax

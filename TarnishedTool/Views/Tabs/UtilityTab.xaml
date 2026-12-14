@@ -105,6 +105,11 @@
                                   IsChecked="{Binding IsDisableCutscenesEnabled}"
                                   VerticalAlignment="Center"
                                   Margin="0,0,10,0" />
+                        <CheckBox Content="Block Save Overwrite"
+                                  IsChecked="{Binding IsBlockSaveOverwriteEnabled}"
+                                  ToolTip="Stops the game from overwriting the save, including the forced save at the title screen."
+                                  VerticalAlignment="Center"
+                                  Margin="0,0,10,0" />
                     </StackPanel>
                 </StackPanel>
             </StackPanel>
