@@ -11,4 +11,5 @@ public interface ISettingsService
     void ToggleMuteMusic(bool isMuteMusicEnabled);
     void ToggleMenuDelay(bool isEnabled);
     void ToggleQuitMessage(bool isEnabled);
+    void ToggleRemoveForcedSave(bool isEnabled);
 }

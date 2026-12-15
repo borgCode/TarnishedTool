@@ -964,6 +964,8 @@ namespace TarnishedTool.Memory
             public static nint MenuDelay;
             public static nint NoQuitMessage;
             public static nint DisableCutscene;
+            public static nint SaveBeginWrite;
+            public static nint SavePoll;
         }
 
         private static void InitializeBaseAddresses(nint moduleBase)
@@ -3394,6 +3396,72 @@ namespace TarnishedTool.Memory
                 _ => 0
             };
 
+            Patches.SaveBeginWrite = moduleBase + Version switch
+            {
+                Version1_2_0 => 0xDEB3C0,
+                Version1_2_1 => 0xDEB410,
+                Version1_2_2 => 0xDEB820,
+                Version1_2_3 => 0xDEC300,
+                Version1_3_0 => 0xDF4690,
+                Version1_3_1 => 0xDF4430,
+                Version1_3_2 => 0xDF4410,
+                Version1_4_0 => 0xDD5030,
+                Version1_4_1 => 0xDD4F40,
+                Version1_5_0 => 0xDDCD20,
+                Version1_6_0 => 0xDE3350,
+                Version1_7_0 => 0xDE6A90,
+                Version1_8_0 => 0xE2D860,
+                Version1_8_1 => 0xE2D840,
+                Version1_9_0 => 0xE30570,
+                Version1_9_1 => 0xE30680,
+                Version2_0_0 => 0xE30930,
+                Version2_0_1 => 0xE30A10,
+                Version2_2_0 => 0xE6E880,
+                Version2_2_3 => 0xE6E8A0,
+                Version2_3_0 => 0xE6ED90,
+                Version2_4_0 or Version2_5_0 => 0xE6ECF0,
+                Version2_6_0 => 0xE6ECC0,
+                Version2_6_1 => 0xE6ED20,
+                Version2_6_2 => 0xE6EC70,
+                Version2_7_0 => 0xE70A70,
+                Version2_7_1 => 0xE70AE0,
+                Version2_7_2 => 0xE721D0,
+                _ => 0
+            };
+
+            Patches.SavePoll = moduleBase + Version switch
+            {
+                Version1_2_0 => 0xDEABB0,
+                Version1_2_1 => 0xDEAC00,
+                Version1_2_2 => 0xDEB010,
+                Version1_2_3 => 0xDEBAF0,
+                Version1_3_0 => 0xDF3E80,
+                Version1_3_1 => 0xDF3C20,
+                Version1_3_2 => 0xDF3C00,
+                Version1_4_0 => 0xDD4820,
+                Version1_4_1 => 0xDD4730,
+                Version1_5_0 => 0xDDC510,
+                Version1_6_0 => 0xDE2B40,
+                Version1_7_0 => 0xDE6280,
+                Version1_8_0 => 0xE2D050,
+                Version1_8_1 => 0xE2D030,
+                Version1_9_0 => 0xE2FD60,
+                Version1_9_1 => 0xE2FE70,
+                Version2_0_0 => 0xE30120,
+                Version2_0_1 => 0xE30200,
+                Version2_2_0 => 0xE6E070,
+                Version2_2_3 => 0xE6E090,
+                Version2_3_0 => 0xE6E580,
+                Version2_4_0 or Version2_5_0 => 0xE6E4E0,
+                Version2_6_0 => 0xE6E4B0,
+                Version2_6_1 => 0xE6E510,
+                Version2_6_2 => 0xE6E460,
+                Version2_7_0 => 0xE70260,
+                Version2_7_1 => 0xE702D0,
+                Version2_7_2 => 0xE719C0,
+                _ => 0
+            };
+
 
         }
 
@@ -3511,6 +3579,8 @@ namespace TarnishedTool.Memory
             PrintOffset("MenuDelay",                    Patches.MenuDelay);
             PrintOffset("NoQuitMessage",                Patches.NoQuitMessage);
             PrintOffset("DisableCutscene",              Patches.DisableCutscene);
+            PrintOffset("SaveBeginWrite",               Patches.SaveBeginWrite);
+            PrintOffset("SavePoll",                     Patches.SavePoll);
 
 
         }

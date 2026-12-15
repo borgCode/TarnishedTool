@@ -505,6 +505,22 @@ public class SettingsViewModel : BaseViewModel
         }
     }
 
+    private bool _isRemoveForcedSaveEnabled;
+
+    public bool IsRemoveForcedSaveEnabled
+    {
+        get => _isRemoveForcedSaveEnabled;
+        set
+        {
+            if (!SetProperty(ref _isRemoveForcedSaveEnabled, value)) return;
+            {
+                SettingsManager.Default.RemoveForcedSave = value;
+                SettingsManager.Default.Save();
+                _settingsService.ToggleRemoveForcedSave(_isRemoveForcedSaveEnabled);
+            }
+        }
+    }
+
     #endregion
 
     #region Public Methods
@@ -586,6 +602,8 @@ public class SettingsViewModel : BaseViewModel
         OnPropertyChanged(nameof(IsNoMenuDelayEnabled));
         _isNoQuitMessageEnabled = SettingsManager.Default.NoQuitMessage;
         OnPropertyChanged(nameof(IsNoQuitMessageEnabled));
+        _isRemoveForcedSaveEnabled = SettingsManager.Default.RemoveForcedSave;
+        OnPropertyChanged(nameof(IsRemoveForcedSaveEnabled));
         _isMuteMusicEnabled = SettingsManager.Default.MuteMusic;
         OnPropertyChanged(nameof(IsMuteMusicEnabled));
 
@@ -615,6 +633,7 @@ public class SettingsViewModel : BaseViewModel
     {
         if (IsNoLogoEnabled) _settingsService.ToggleNoLogo(true);
         if (IsNoQuitMessageEnabled) _settingsService.ToggleQuitMessage(true);
+        if (IsRemoveForcedSaveEnabled) _settingsService.ToggleRemoveForcedSave(true);
     }
 
     private void OnNewGameStart()

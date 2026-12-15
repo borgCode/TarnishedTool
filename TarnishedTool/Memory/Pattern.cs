@@ -995,6 +995,23 @@ namespace TarnishedTool.Memory
             0,
             AddressingMode.Absolute
         );
+
+        public static readonly Pattern SaveBeginWrite = new Pattern(
+            [
+                0x80, 0x79, 0x40, 0x00, 0x0F, 0x85, 0x00, 0x00, 0x00, 0x00, 0xE9, 0x00, 0x00, 0x00, 0x00, 0x00, 0x4C,
+                0x8B, 0xDC, 0x57, 0x48, 0x83, 0xEC, 0x70
+            ],
+            "xxxxxx????x?????xxxxxxxx",
+            0,
+            AddressingMode.Absolute
+        );
+
+        public static readonly Pattern SavePoll = new Pattern(
+            [0x48, 0x8B, 0xD9, 0x48, 0x83, 0x79, 0x10, 0x00, 0x75, 0x0A, 0xB8, 0x04, 0x00, 0x00, 0x00, 0xE9],
+            "xxxxxxxxxxxxxxxx",
+            0xA,
+            AddressingMode.Absolute
+        );
     }
 
     public enum AddressingMode

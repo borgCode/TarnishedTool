@@ -66,4 +66,18 @@ public class SettingsService(IMemoryService memoryService) : ISettingsService
 
     public void ToggleQuitMessage(bool isEnabled) =>
         memoryService.WriteBytes(Patches.NoQuitMessage, isEnabled ? [0x90, 0x90] : [0x74, 0x65]);
+
+    public void ToggleRemoveForcedSave(bool isEnabled)
+    {
+        if (isEnabled)
+        {
+            memoryService.WriteBytes(Patches.SavePoll, [0xB8, 0x00, 0x00, 0x00, 0x00]);
+            memoryService.WriteBytes(Patches.SaveBeginWrite, [0xB0, 0x01, 0xC3, 0x90]);
+        }
+        else
+        {
+            memoryService.WriteBytes(Patches.SaveBeginWrite, [0x80, 0x79, 0x40, 0x00]);
+            memoryService.WriteBytes(Patches.SavePoll, [0xB8, 0x04, 0x00, 0x00, 0x00]);
+        }
+    }
 }
