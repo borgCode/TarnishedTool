@@ -3425,6 +3425,7 @@ namespace TarnishedTool.Memory
                 Version2_6_2 => 0xE6EC70,
                 Version2_7_0 => 0xE70A70,
                 Version2_7_1 => 0xE70AE0,
+                Version2_7_2 => 0xE721D0,
                 _ => 0
             };
 
@@ -3457,6 +3458,7 @@ namespace TarnishedTool.Memory
                 Version2_6_2 => 0xE6E460,
                 Version2_7_0 => 0xE70260,
                 Version2_7_1 => 0xE702D0,
+                Version2_7_2 => 0xE719C0,
                 _ => 0
             };
 

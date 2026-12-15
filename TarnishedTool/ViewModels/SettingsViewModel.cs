@@ -505,18 +505,18 @@ public class SettingsViewModel : BaseViewModel
         }
     }
 
-    private bool _isBlockSaveWritesEnabled;
+    private bool _isRemoveForcedSaveEnabled;
 
-    public bool IsBlockSaveWritesEnabled
+    public bool IsRemoveForcedSaveEnabled
     {
-        get => _isBlockSaveWritesEnabled;
+        get => _isRemoveForcedSaveEnabled;
         set
         {
-            if (!SetProperty(ref _isBlockSaveWritesEnabled, value)) return;
+            if (!SetProperty(ref _isRemoveForcedSaveEnabled, value)) return;
             {
-                SettingsManager.Default.BlockSaveWrites = value;
+                SettingsManager.Default.RemoveForcedSave = value;
                 SettingsManager.Default.Save();
-                _settingsService.ToggleBlockSaveWrites(_isBlockSaveWritesEnabled);
+                _settingsService.ToggleRemoveForcedSave(_isRemoveForcedSaveEnabled);
             }
         }
     }
@@ -602,8 +602,8 @@ public class SettingsViewModel : BaseViewModel
         OnPropertyChanged(nameof(IsNoMenuDelayEnabled));
         _isNoQuitMessageEnabled = SettingsManager.Default.NoQuitMessage;
         OnPropertyChanged(nameof(IsNoQuitMessageEnabled));
-        _isBlockSaveWritesEnabled = SettingsManager.Default.BlockSaveWrites;
-        OnPropertyChanged(nameof(IsBlockSaveWritesEnabled));
+        _isRemoveForcedSaveEnabled = SettingsManager.Default.RemoveForcedSave;
+        OnPropertyChanged(nameof(IsRemoveForcedSaveEnabled));
         _isMuteMusicEnabled = SettingsManager.Default.MuteMusic;
         OnPropertyChanged(nameof(IsMuteMusicEnabled));
 
@@ -633,7 +633,7 @@ public class SettingsViewModel : BaseViewModel
     {
         if (IsNoLogoEnabled) _settingsService.ToggleNoLogo(true);
         if (IsNoQuitMessageEnabled) _settingsService.ToggleQuitMessage(true);
-        if (IsBlockSaveWritesEnabled) _settingsService.ToggleBlockSaveWrites(true);
+        if (IsRemoveForcedSaveEnabled) _settingsService.ToggleRemoveForcedSave(true);
     }
 
     private void OnNewGameStart()

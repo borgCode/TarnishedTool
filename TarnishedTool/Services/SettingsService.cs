@@ -67,7 +67,7 @@ public class SettingsService(IMemoryService memoryService) : ISettingsService
     public void ToggleQuitMessage(bool isEnabled) =>
         memoryService.WriteBytes(Patches.NoQuitMessage, isEnabled ? [0x90, 0x90] : [0x74, 0x65]);
 
-    public void ToggleBlockSaveWrites(bool isEnabled)
+    public void ToggleRemoveForcedSave(bool isEnabled)
     {
         if (isEnabled)
         {

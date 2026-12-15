@@ -106,8 +106,8 @@
                                    FontWeight="Bold"
                                    FontSize="10" />
                     </Border>
-                    <CheckBox Content="Block Save Writes"
-                              IsChecked="{Binding IsBlockSaveWritesEnabled}"
+                    <CheckBox Content="Remove Forced Save"
+                              IsChecked="{Binding IsRemoveForcedSaveEnabled}"
                               Margin="5,0,0,0" />
                     <Border
                         Background="#3498db"

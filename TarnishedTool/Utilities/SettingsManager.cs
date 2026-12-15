@@ -67,7 +67,7 @@ public class SettingsManager
     public bool RememberGameSpeed { get; set; }
     public float GameSpeed { get; set; }
     public bool IsNoClipKeyboardDisabled { get; set; }
-    public bool BlockSaveWrites { get; set; }
+    public bool RemoveForcedSave { get; set; }
     public bool BlockHotkeysFromGame { get; set; }
     public bool HotkeyReminder { get; set; }
     [DefaultValue(true)] public bool EnableUpdateChecks { get; set; }
