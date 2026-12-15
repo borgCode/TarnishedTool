@@ -106,17 +106,17 @@
                                    FontWeight="Bold"
                                    FontSize="10" />
                     </Border>
-                    <CheckBox Content="Remove Forced Save"
+                    <CheckBox Content="No Forced Save"
                               IsChecked="{Binding IsRemoveForcedSaveEnabled}"
-                              Margin="5,0,0,0" />
+                              Margin="0,0,0,0" />
                     <Border
                         Background="#3498db"
                         CornerRadius="10"
                         Width="12"
                         Height="12"
-                        Margin="5,0,10,0"
+                        Margin="5,0,5,0"
                         VerticalAlignment="Center"
-                        ToolTip="Stops the forced save after 'Press any button' from writing to the save file."
+                        ToolTip="Stops the forced save after 'Press any button' from writing to the save file.&#x0a;enable if you set the savefile to read-only to avoid the Corrupted Save error."
                         ToolTipService.InitialShowDelay='100'>
                         <TextBlock Text="i"
                                    Foreground="White"
