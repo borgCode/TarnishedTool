@@ -54,6 +54,8 @@ public class EnemyViewModel : BaseViewModel
     private const float LionTripleTransitionDuration = 15f;
     private const int ChangeHpRateOffset = 0x9c;
 
+    private const int MidraScreamFlagId = 28009212;
+
     private static readonly (uint RowId, float ChangeHpRate)[] MaleniaHpRecoveryRows =
     {
         (18401, -5f),
@@ -139,7 +141,8 @@ public class EnemyViewModel : BaseViewModel
     public EnemyViewModel(IEnemyService enemyService, IStateService stateService, HotkeyManager hotkeyManager,
         IEmevdService emevdService, IDlcService dlcService, ISpEffectService spEffectService,
         IParamService paramService, IPlayerService playerService, IEventService eventService,
-        IReminderService reminderService, ITravelService travelService, IChrInsService chrInsService)
+        IReminderService reminderService, ITravelService travelService, IChrInsService chrInsService,
+        IGameTickService gameTickService)
     {
         _enemyService = enemyService;
         _hotkeyManager = hotkeyManager;
@@ -156,6 +159,8 @@ public class EnemyViewModel : BaseViewModel
         stateService.Subscribe(State.Loaded, OnGameLoaded);
         stateService.Subscribe(State.NotLoaded, OnGameNotLoaded);
         stateService.Subscribe(State.FirstLoaded, OnGameFirstLoaded);
+
+        gameTickService.Subscribe(BossStatusTick);
 
         EbForceActSequenceCommand = new DelegateCommand(ForceEbActSequence);
         SetLionMainBossLightningPhaseCommand = new DelegateCommand(ForceLionMainBossLightningPhase);
@@ -175,16 +180,7 @@ public class EnemyViewModel : BaseViewModel
             DataLoader.GetBossRevives(),
             (bossRevive, search) => bossRevive.BossName.ContainsFuzzy(search) ||
                                     bossRevive.Area.ContainsFuzzy(search),
-             bossRevive => new[] {bossRevive.BossName, bossRevive.Area, bossRevive.IsDlc ? "DLC" : "Base Game"});
-        // Boss Status
-        BossRevives.PropertyChanged += (_, e) =>
-        {
-            if (e.PropertyName != nameof(BossRevives.SelectedItem)) return;
-            SelectedBossStatus = AreOptionsEnabled && BossRevives.SelectedItem != null
-                ? GetBossStatus(BossRevives.SelectedItem)
-                : string.Empty;
-            SelectedBossStatusColor = GetBossStatusColor(SelectedBossStatus);
-        };
+            bossRevive => new[] { bossRevive.BossName, bossRevive.Area, bossRevive.IsDlc ? "DLC" : "Base Game" });
 
         SelectedAct = Acts.FirstOrDefault();
 
@@ -397,7 +393,6 @@ public class EnemyViewModel : BaseViewModel
 
             if (_spEffectService.HasSpEffect(chrIns, rowId))
                 _spEffectService.ApplySpEffect(chrIns, rowId);
-        
         }
     }
 
@@ -501,12 +496,6 @@ public class EnemyViewModel : BaseViewModel
             _shouldSetNight = false;
             _emevdService.ExecuteEmevdCommand(Emevd.EmevdCommands.SetNight);
         }
-
-        if (BossRevives.SelectedItem != null)
-        {
-            SelectedBossStatus = GetBossStatus(BossRevives.SelectedItem);
-            SelectedBossStatusColor = GetBossStatusColor(SelectedBossStatus);
-        }
     }
 
     private void OnGameNotLoaded()
@@ -518,6 +507,12 @@ public class EnemyViewModel : BaseViewModel
         IsLionMiniBossPhaseLockEnabled = false;
     }
 
+    private void BossStatusTick()
+    {
+        SelectedBossStatus = GetBossStatus(BossRevives.SelectedItem);
+        SelectedBossStatusColor = GetBossStatusColor(SelectedBossStatus);
+    }
+
     private void OnGameFirstLoaded()
     {
         if (IsNoDeathEnabled) _enemyService.ToggleNoDeath(true);
@@ -526,6 +521,7 @@ public class EnemyViewModel : BaseViewModel
             _enemyService.ToggleNoDamage(true);
             RemoveSerpentHunterPercentageDamage(true);
         }
+
         if (IsNoHitEnabled) _enemyService.ToggleNoHit(true);
         if (IsNoAttackEnabled) _enemyService.ToggleNoAttack(true);
         if (IsNoMoveEnabled) _enemyService.ToggleNoMove(true);
@@ -594,20 +590,20 @@ public class EnemyViewModel : BaseViewModel
         int[] acts = [EldenStarsActIdx, SelectedAct.ActIdx];
         _enemyService.ForceActSequence(acts, EbNpcThinkParamId);
     }
-    
-    private void RemoveSerpentHunterPercentageDamage(bool enabled)
-        {
-            var (tableIndex, slotIndex) = ParamIndices.All["SpEffectParam"];
-            
-            foreach (var (rowId, percentageDamage) in SerpentHunterPercentageDamageRows)
-            {
-                nint row = _paramService.GetParamRow(tableIndex, slotIndex, rowId);
-                if (row == 0) return;
 
-                float changeHpRate = enabled ? 0f : percentageDamage;
-                _paramService.Write(row, ChangeHpRateOffset, changeHpRate);
-            }
+    private void RemoveSerpentHunterPercentageDamage(bool enabled)
+    {
+        var (tableIndex, slotIndex) = ParamIndices.All["SpEffectParam"];
+
+        foreach (var (rowId, percentageDamage) in SerpentHunterPercentageDamageRows)
+        {
+            nint row = _paramService.GetParamRow(tableIndex, slotIndex, rowId);
+            if (row == 0) return;
+
+            float changeHpRate = enabled ? 0f : percentageDamage;
+            _paramService.Write(row, ChangeHpRateOffset, changeHpRate);
         }
+    }
 
     private void SetMaleniaNoHpRecovery(bool enabled)
     {
@@ -694,7 +690,8 @@ public class EnemyViewModel : BaseViewModel
         var bossRevive = BossRevives.SelectedItem;
 
         if (!AreOptionsEnabled) return;
-        if (!CheckDtsValidity(bossRevive)) return; // Cancel early if DTS is picked in ashen capital
+        if (!CheckDtsValidity(bossRevive)) return;
+        if (!CheckRominaValidity(bossRevive)) return;
 
         SetBossFlags(bossRevive, isFirstEncounter: false);
         var playerBlockId = _playerService.GetBlockId();
@@ -720,7 +717,8 @@ public class EnemyViewModel : BaseViewModel
         var bossRevive = BossRevives.SelectedItem;
 
         if (!AreOptionsEnabled) return;
-        if (!CheckDtsValidity(bossRevive)) return; // Cancel early if DTS is picked in ashen capital
+        if (!CheckDtsValidity(bossRevive)) return;
+        if (!CheckRominaValidity(bossRevive)) return;
 
         SetBossFlags(bossRevive, isFirstEncounter: true);
         var playerBlockId = _playerService.GetBlockId();
@@ -763,8 +761,17 @@ public class EnemyViewModel : BaseViewModel
         // Find nearest bosses to warp to
         var playerBlockId = _playerService.GetBlockId();
         var bossesInBlock = new List<BossRevive>();
+
+        // check dts and romina disable flags
+        var skipDts = IsAshenCapitalActive();
+        var skipRomina = AreThornsBurnt();
+
         foreach (var bossRevive in BossRevives.AllItems)
         {
+            // Skip to avoid ruining game progression
+            if (skipDts && BossNameContains(bossRevive, Dts)) continue;
+            if (skipRomina && BossNameContains(bossRevive, Romina)) continue;
+        
             SetBossFlags(bossRevive, useFirstEncounter);
             if (bossRevive.BlockId == playerBlockId ||
                 (bossRevive.BossBlockIds != null && bossRevive.BossBlockIds.Contains(playerBlockId)))
@@ -781,6 +788,7 @@ public class EnemyViewModel : BaseViewModel
                 _emevdService.ExecuteEmevdCommand(Emevd.EmevdCommands.Rest);
                 _playerService.RefreshFromStorage();
             }
+
             return;
         }
 
@@ -816,6 +824,7 @@ public class EnemyViewModel : BaseViewModel
                     _emevdService.ExecuteEmevdCommand(Emevd.EmevdCommands.Rest);
                     _playerService.RefreshFromStorage();
                 }
+
                 return;
             }
         }
@@ -833,6 +842,7 @@ public class EnemyViewModel : BaseViewModel
                     _emevdService.ExecuteEmevdCommand(Emevd.EmevdCommands.Rest);
                     _playerService.RefreshFromStorage();
                 }
+
                 return;
             }
 
@@ -857,26 +867,40 @@ public class EnemyViewModel : BaseViewModel
         });
     }
 
-    // Check if player is in Ashen Capital to show "cannot revive"
+
+    private static bool BossNameContains(BossRevive bossRevive, string name) =>
+        bossRevive.BossName != null &&
+        bossRevive.BossName.IndexOf(name, StringComparison.OrdinalIgnoreCase) >= 0;
+
+    private const string Dts = "Draconic Tree Sentinel";
+    private const string Romina = "Romina Saint of the Bud";
+
+    private bool IsAshenCapitalActive() => _eventService.AreAllEventsTrue([300, 301]); // Erdtree is burning
+    private bool AreThornsBurnt() => _eventService.AreAllEventsTrue([330, 20010196]);
+
+    // Check if player is in Ashen Capital
     private bool CheckDtsValidity(BossRevive bossRevive)
     {
-        var isInAshenCapital = _eventService.GetEvent(900); // Check if Maliketh is dead and player is in Ashen Capital
-        if (!isInAshenCapital)
-        {
-            return true;
-        }
+        if (!BossNameContains(bossRevive, Dts) || !IsAshenCapitalActive()) return true;
 
-        if (bossRevive.BossName == null ||
-            bossRevive.BossName.IndexOf("Draconic Tree Sentinel", StringComparison.OrdinalIgnoreCase) < 0)
-        {
-            return true;
-        }
-
-        MsgBox.Show(
-            "EventID 900: Player is in 'Leyndell, Ashen Capital'.\nDraconic Tree Sentinel can only be fought in 'Leyndell, Royal Capital', reviving may not work as expected.",
+        return MsgBox.ShowYesNo(
+            "Draconic Tree Sentinel can only be fought in the disabled Royal Capital and it appears that the player has moved to Leyndell, Ashen Capital...\n\n" +
+            "Reviving him will restore it but you will lose access to the post destined death Capital Rampart and will likely die if you go down the lift from East Rampart when in the Ashen Capital.\n\n" +
+            "Revive Draconic Tree Sentinel anyway?\n\n" +
+            "Note:\nThis change can be reverted at any point by re-enabling Flags 300 and 301 in the Event Tab",
             "Boss Revive Warning");
+    }
 
-        return true;
+    private bool CheckRominaValidity(BossRevive bossRevive)
+    {
+        if (!BossNameContains(bossRevive, Romina) || !AreThornsBurnt()) return true;
+
+        return MsgBox.ShowYesNo(
+            "Romina, Saint of the Bud can only be fought in the pre-burnt sealing tree map of Rauh and it appears that the player has already gained access to Enir-Ilim.\n\n" +
+            "Reviving her will restore it but you will notice visual bugs and lose access to the staircase/lift section after Divine Beast Dancing Lion that's connected to Enir-Ilim.\n\n" +
+            "Revive Romina, Saint of the Bud anyway?\n\n" +
+            "Note:\nThis change can be reverted at any point by re-enabling Flags 330 and 20010196 in the Event Tab",
+            "Boss Revive Warning");
     }
 
     private BossRevive ShowBossSelectionDialog(List<BossRevive> bosses)
@@ -913,7 +937,7 @@ public class EnemyViewModel : BaseViewModel
         if (bossRevive?.BossFlags == null || bossRevive.BossFlags.Count == 0)
             return string.Empty;
 
-        var firstBossFlagDead = _eventService.GetEvent(bossRevive.BossFlags[0].EventId);
+        var firstBossFlagDead = _eventService.ReadEvent(bossRevive.BossFlags[0].EventId);
 
         if (firstBossFlagDead)
             return BossStatusDead;
@@ -924,7 +948,8 @@ public class EnemyViewModel : BaseViewModel
         if (hasFirstEncounterFlags)
         {
             var allFirstEncounterFlagsTrue = bossRevive.FirstEncounterFlags
-                .All(f => _eventService.GetEvent(f.EventId));
+                .Where(f => f.EventId != MidraScreamFlagId)
+                .All(f => _eventService.ReadEvent(f.EventId));
 
             return allFirstEncounterFlagsTrue ? BossStatusAlive : BossStatusFirstEncounter;
         }

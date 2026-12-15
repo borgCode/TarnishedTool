@@ -93,7 +93,7 @@ namespace TarnishedTool.Memory
                 Version1_2_0 or Version1_2_1 or Version1_2_2 or Version1_2_3 or Version1_3_0 or Version1_3_1
                     or Version1_3_2
                     or Version1_4_0 or Version1_4_1 or Version1_5_0 or Version1_6_0 => 0x18F18,
-                Version1_7_0 or Version2_0_0 => 0x1F1B8, Version2_7_2 => 0x1F1D8,
+                Version1_7_0 or Version2_0_0 => 0x1F1B8, Version2_7_2 => 0x1F1D0,
                 _ => 0x1F1C0
             };
 
@@ -541,6 +541,24 @@ namespace TarnishedTool.Memory
         public static class VirtualMemFlag
         {
             public static nint Base;
+            
+            // event flags
+            public const int FlagsPerBlock = 0x1C;
+            public const int BlockSize = 0x20;
+            public const int Blocks = 0x28;
+            public const int BlockTree = 0x38;
+
+            public const int TreeRoot = 0x8;
+
+            public static class TreeNode
+            {
+                public const int Left = 0x0;
+                public const int Right = 0x10;
+                public const int IsNil = 0x19;
+                public const int BlockId = 0x20;
+                public const int LocationType = 0x28;
+                public const int Location = 0x30;
+            }
         }
 
         public static class CSEmkSystem

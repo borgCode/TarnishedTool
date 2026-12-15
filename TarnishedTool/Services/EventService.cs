@@ -45,6 +45,51 @@ namespace TarnishedTool.Services
             return memoryService.Read<byte>(result) == 1;
         }
 
+        public bool ReadEvent(long flagId)
+        {
+            var flagManager = memoryService.Read<nint>(VirtualMemFlag.Base);
+            var flagsPerBlock = memoryService.Read<uint>(flagManager + VirtualMemFlag.FlagsPerBlock);
+            if (flagsPerBlock == 0) return false;
+
+            var block = GetFlagBlock(flagManager, (uint)flagId / flagsPerBlock);
+            if (block == 0) return false;
+
+            var flagIndex = (int)((uint)flagId % flagsPerBlock);
+            return memoryService.IsBitSet(block + (flagIndex >> 3), 1 << (7 - (flagIndex & 7)));
+        }
+
+        private nint GetFlagBlock(nint flagManager, uint blockId)
+        {
+            var tree = memoryService.Read<nint>(flagManager + VirtualMemFlag.BlockTree);
+            var node = memoryService.Read<nint>(tree + VirtualMemFlag.TreeRoot);
+            nint match = 0;
+
+            while (node != 0 && memoryService.Read<byte>(node + VirtualMemFlag.TreeNode.IsNil) == 0)
+            {
+                if (memoryService.Read<uint>(node + VirtualMemFlag.TreeNode.BlockId) < blockId)
+                {
+                    node = memoryService.Read<nint>(node + VirtualMemFlag.TreeNode.Right);
+                }
+                else
+                {
+                    match = node;
+                    node = memoryService.Read<nint>(node + VirtualMemFlag.TreeNode.Left);
+                }
+            }
+
+            if (match == 0 || memoryService.Read<uint>(match + VirtualMemFlag.TreeNode.BlockId) != blockId) return 0;
+
+            var location = match + VirtualMemFlag.TreeNode.Location;
+            return memoryService.Read<int>(match + VirtualMemFlag.TreeNode.LocationType) switch
+            {
+                1 => memoryService.Read<nint>(flagManager + VirtualMemFlag.Blocks) +
+                     memoryService.Read<int>(location) *
+                     memoryService.Read<int>(flagManager + VirtualMemFlag.BlockSize),
+                2 => memoryService.Read<nint>(location),
+                _ => 0
+            };
+        }
+
         public void PatchEventEnable()
         {
             memoryService.WriteBytes(Patches.CanDrawEvents1, [0xB0, 0x01]);

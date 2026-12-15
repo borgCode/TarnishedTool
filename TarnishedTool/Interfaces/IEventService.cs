@@ -8,6 +8,7 @@ public interface IEventService
 {
     void SetEvent(long eventId, bool flagValue);
     bool GetEvent(long eventId);
+    bool ReadEvent(long flagId);
     void PatchEventEnable();
     void ToggleDrawEvents(bool isEnabled);
     void ToggleDisableEvents(bool isEnabled);

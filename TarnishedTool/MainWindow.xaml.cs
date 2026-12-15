@@ -91,7 +91,7 @@ namespace TarnishedTool
             EnemyViewModel enemyViewModel = new EnemyViewModel(
                 enemyService, _stateService, hotkeyManager, emevdService,
                 _dlcService, spEffectService, paramService, playerService,
-                eventService, reminderService, travelService, chrInsService
+                eventService, reminderService, travelService, chrInsService, gameTickService
             );
 
             TargetViewModel targetViewModel = new TargetViewModel(
