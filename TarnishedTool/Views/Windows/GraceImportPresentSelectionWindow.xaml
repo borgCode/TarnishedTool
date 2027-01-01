@@ -65,6 +65,7 @@
                 <ListView x:Name="PresetListView"
                           ItemsSource="{Binding Presets}"
                           SelectionMode="Extended"
+                          VirtualizingPanel.IsVirtualizing="False"
                           BorderThickness="0"
                           ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                     <ListView.ItemContainerStyle>
