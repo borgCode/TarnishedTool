@@ -37,7 +37,8 @@ public class GraceImportPresetSelectionViewModel : BaseViewModel
         {
             preset.PropertyChanged += OnPresetSelectionChanged;
         }
-        
+
+        UpdateSelectedCount();
     }
 
     #region Properties
@@ -74,11 +75,15 @@ public class GraceImportPresetSelectionViewModel : BaseViewModel
     {
         if (e.PropertyName == nameof(GraceImportItem.IsSelected))
         {
-            SelectedCount = Presets.Count(p => p.IsSelected);
+            UpdateSelectedCount();
             OnPropertyChanged(nameof(HasConflicts));
         }
     }
 
+    private void UpdateSelectedCount()
+    {
+        SelectedCount = Presets.Count(p => p.IsSelected);
+    }
 
     #endregion
     

@@ -20,7 +20,18 @@ public partial class GraceImportPresentSelectionWindow : TopmostWindow
         InitializeComponent();
         ViewModel = new GraceImportPresetSelectionViewModel(importedPresets, existingPresets);
         DataContext = ViewModel;
-        
+
+        Loaded += (_, _) =>
+        {
+            foreach (var item in ViewModel.Presets)
+            {
+                if (item.IsSelected)
+                {
+                    PresetListView.SelectedItems.Add(item);
+                }
+            }
+        };
+
         if (Application.Current.MainWindow != null)
         {
             Application.Current.MainWindow.Closing += (sender, args) => { Close(); };
